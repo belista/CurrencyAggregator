@@ -1,0 +1,16 @@
+<Solution>
+  <Project Path="CurrencyAggregator.ApiGateway/CurrencyAggregator.ApiGateway.csproj" />
+  <Project Path="CurrencyAggregator.CurrencyWorker/CurrencyAggregator.CurrencyWorker.csproj" />
+  <Project Path="CurrencyAggregator.FinanceService.Api/CurrencyAggregator.FinanceService.Api.csproj" Id="1b697b8f-4546-455c-8c1f-2a168788e5a8" />
+  <Project Path="CurrencyAggregator.FinanceService.Application/CurrencyAggregator.FinanceService.Application.csproj" Id="fcb4d5f0-999d-45c3-b8ef-1de7cecff5cc" />
+  <Project Path="CurrencyAggregator.FinanceService.Domain/CurrencyAggregator.FinanceService.Domain.csproj" Id="e014eb61-1709-4ebb-b851-f0e427465962" />
+  <Project Path="CurrencyAggregator.FinanceService.Infrastructure/CurrencyAggregator.FinanceService.Infrastructure.csproj" Id="9f5de699-1845-4174-9da9-dc164d598bc7" />
+  <Project Path="CurrencyAggregator.FinanceService.Tests/CurrencyAggregator.FinanceService.Tests.csproj" Id="cf83d857-ebf2-4fcb-9cc2-708a96e1e1a5" />
+  <Project Path="CurrencyAggregator.MigrationService/CurrencyAggregator.MigrationService.csproj" />
+  <Project Path="CurrencyAggregator.Persistence/CurrencyAggregator.Persistence.csproj" />
+  <Project Path="CurrencyAggregator.UserService.Api/CurrencyAggregator.UserService.Api.csproj" />
+  <Project Path="CurrencyAggregator.UserService.Application/CurrencyAggregator.UserService.Application.csproj" />
+  <Project Path="CurrencyAggregator.UserService.Domain/CurrencyAggregator.UserService.Domain.csproj" />
+  <Project Path="CurrencyAggregator.UserService.Infrastructure/CurrencyAggregator.UserService.Infrastructure.csproj" />
+  <Project Path="CurrencyAggregator.UserService.Tests/CurrencyAggregator.UserService.Tests.csproj" Id="8b66ff6b-eb0b-41aa-904c-1bd2dc7e4247" />
+</Solution>

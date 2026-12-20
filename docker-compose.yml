@@ -1,0 +1,91 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: currency_postgres
+    environment:
+      POSTGRES_DB: currency_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d currency_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  migration-service:
+    build:
+      context: .
+      dockerfile: CurrencyAggregator.MigrationService/Dockerfile
+    container_name: currency_migrator
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=currency_db;Username=postgres;Password=postgres_password"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  currency-worker:
+    build:
+      context: .
+      dockerfile: CurrencyAggregator.CurrencyWorker/Dockerfile
+    container_name: currency_worker
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=currency_db;Username=postgres;Password=postgres_password"
+    depends_on:
+      migration-service:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  user-service:
+    build:
+      context: .
+      dockerfile: CurrencyAggregator.UserService.Api/Dockerfile
+    container_name: currency_user_service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=currency_db;Username=postgres;Password=postgres_password"
+      JwtSettings__Secret: "SuperSecretKeyForCurrencyAggregatorJwtAuth2026!"
+      JwtSettings__Issuer: "CurrencyAggregator.UserService"
+      JwtSettings__Audience: "CurrencyAggregator.Clients"
+      JwtSettings__ExpiryMinutes: 60
+    depends_on:
+      migration-service:
+        condition: service_completed_successfully
+
+  finance-service:
+    build:
+      context: .
+      dockerfile: CurrencyAggregator.FinanceService.Api/Dockerfile
+    container_name: currency_finance_service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=currency_db;Username=postgres;Password=postgres_password"
+      JwtSettings__Secret: "SuperSecretKeyForCurrencyAggregatorJwtAuth2026!"
+      JwtSettings__Issuer: "CurrencyAggregator.UserService"
+      JwtSettings__Audience: "CurrencyAggregator.Clients"
+    depends_on:
+      migration-service:
+        condition: service_completed_successfully
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: CurrencyAggregator.ApiGateway/Dockerfile
+    container_name: currency_api_gateway
+    environment:
+      JwtSettings__Secret: "SuperSecretKeyForCurrencyAggregatorJwtAuth2026!"
+      JwtSettings__Issuer: "CurrencyAggregator.UserService"
+      JwtSettings__Audience: "CurrencyAggregator.Clients"
+      ReverseProxy__Clusters__user-service-cluster__Destinations__destination1__Address: "http://user-service:8080"
+      ReverseProxy__Clusters__finance-service-cluster__Destinations__destination1__Address: "http://finance-service:8080"
+    ports:
+      - "5000:8080"
+    depends_on:
+      - user-service
+      - finance-service
+
+volumes:
+  postgres_data:

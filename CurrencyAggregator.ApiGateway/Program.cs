@@ -1,0 +1,58 @@
+using System.Text;
+
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var jwtSection = builder.Configuration.GetSection("JwtSettings");
+var secret = jwtSection["Secret"]
+    ?? throw new InvalidOperationException("JwtSettings:Secret is not configured.");
+var issuer = jwtSection["Issuer"]
+    ?? throw new InvalidOperationException("JwtSettings:Issuer is not configured.");
+var audience = jwtSection["Audience"]
+    ?? throw new InvalidOperationException("JwtSettings:Audience is not configured.");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = issuer,
+            ValidateAudience = true,
+            ValidAudience = audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("JwtPolicy", policy =>
+        policy.RequireAuthenticatedUser());
+});
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddReverseProxy()
+    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+
+var app = builder.Build();
+
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/user/swagger/v1/swagger.json", "User Service API");
+    options.SwaggerEndpoint("/swagger/finance/swagger/v1/swagger.json", "Finance Service API");
+});
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapReverseProxy();
+
+app.Run();

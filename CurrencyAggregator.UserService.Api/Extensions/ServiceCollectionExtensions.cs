@@ -41,7 +41,9 @@ namespace CurrencyAggregator.UserService.Api.Extensions
                         {
                             var jti = context.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
                             if (string.IsNullOrEmpty(jti))
+                            {
                                 return;
+                            }
 
                             var blacklist = context.HttpContext.RequestServices
                                 .GetRequiredService<ITokenBlacklistService>();

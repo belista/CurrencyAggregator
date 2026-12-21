@@ -19,11 +19,11 @@ namespace CurrencyAggregator.UserService.Infrastructure
             services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
             services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 
-            services.AddMemoryCache();
+            services.AddStackExchangeRedisCache(o => o.Configuration = configuration.GetConnectionString("Redis"));
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
             services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
-            services.AddSingleton<ITokenBlacklistService, MemoryTokenBlacklistService>();
+            services.AddSingleton<ITokenBlacklistService, RedisTokenBlacklistService>();
 
             return services;
         }

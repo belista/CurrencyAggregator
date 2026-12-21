@@ -5,7 +5,6 @@ using CurrencyAggregator.Persistence;
 
 using Microsoft.EntityFrameworkCore;
 
-// Register windows-1251 encoding support
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
 var builder = Host.CreateApplicationBuilder(args);

@@ -16,6 +16,12 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: currency_redis
+    ports:
+      - "6379:6379"
+
   migration-service:
     build:
       context: .
@@ -45,6 +51,7 @@ services:
       dockerfile: CurrencyAggregator.UserService.Api/Dockerfile
     container_name: currency_user_service
     environment:
+      ConnectionStrings__Redis: "redis:6379"
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=currency_db;Username=postgres;Password=postgres_password"
       JwtSettings__Secret: "SuperSecretKeyForCurrencyAggregatorJwtAuth2026!"
@@ -76,6 +83,7 @@ services:
       dockerfile: CurrencyAggregator.ApiGateway/Dockerfile
     container_name: currency_api_gateway
     environment:
+      ConnectionStrings__Redis: "redis:6379"
       JwtSettings__Secret: "SuperSecretKeyForCurrencyAggregatorJwtAuth2026!"
       JwtSettings__Issuer: "CurrencyAggregator.UserService"
       JwtSettings__Audience: "CurrencyAggregator.Clients"
